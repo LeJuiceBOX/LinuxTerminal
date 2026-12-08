@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>LinuxTerminal</AssemblyName>
+    <RootNamespace>LinuxTerminal</RootNamespace>
+    <Version>1.9.0</Version>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <!-- Required: lets the mod read the game's private fields at runtime. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DebugType>embedded</DebugType>
+    <!-- Debug info contains your Windows username and folder paths. Never ship it. -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <OutputPath>bin/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
+    <PackageReference Include="UnityEngine.Modules" Version="2022.3.62" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="LethalCompany.GameLibs.Steam" Version="81.0.5-ngd.0" PrivateAssets="all" Publicize="true" />
+  </ItemGroup>
+
+  <!-- dotnet build -c Release -p:PluginDir="C:\path\to\BepInEx\plugins" also copies the DLL there. -->
+  <Target Name="CopyToGame" AfterTargets="Build" Condition="'$(PluginDir)' != ''">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginDir)" />
+  </Target>
+
+  <!-- Release builds also make bin/LinuxTerminal-VERSION.zip, ready for r2modman or Thunderstore. -->
+  <Target Name="PackThunderstore" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <PackDir>$(MSBuildProjectDirectory)/obj/thunderstore/</PackDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <PackFiles Include="$(MSBuildProjectDirectory)/thunderstore/*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PackDir)" />
+    <Copy SourceFiles="@(PackFiles)" DestinationFolder="$(PackDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackDir)BepInEx/plugins/" />
+    <ZipDirectory SourceDirectory="$(PackDir)" DestinationFile="$(MSBuildProjectDirectory)/bin/LinuxTerminal-$(Version).zip" Overwrite="true" />
+  </Target>
+
+</Project>
