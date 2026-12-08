@@ -4,15 +4,62 @@ using UnityEngine.EventSystems;
 
 namespace LinuxTerminal
 {
-    /// <summary>Leaves `view monitor` showing on the terminal after you walk away from it.</summary>
+    /// <summary>
+    /// Switches `view monitor` between players with the arrow keys, and leaves it showing on the terminal after you
+    /// walk away from it.
+    /// </summary>
     internal sealed partial class Shell
     {
+        private const float RadarSwitchSeconds = 0.15f;
+
         private bool radarLeftOn;
+        private float radarSwitchedAt;
 
         /// <summary>The radar camera has to keep filming while this is true.</summary>
         internal bool RadarShowing
         {
             get { return terminal != null && terminal.displayingPersistentImage != null && terminal.terminalUIScreen.isActiveAndEnabled; }
+        }
+
+        /// <summary>To the next player or radar booster if 1, and to the previous one if -1.</summary>
+        private void SwitchRadar(int direction)
+        {
+            // Switching takes the game a moment, and starts over if interrupted, such as by holding the key down.
+            if (Time.unscaledTime - radarSwitchedAt < RadarSwitchSeconds)
+            {
+                return;
+            }
+
+            // TwoRadarMaps gives the terminal a radar of its own.
+            ManualCameraRenderer radar = terminal.GetComponent<ManualCameraRenderer>();
+            if (radar == null)
+            {
+                radar = StartOfRound.Instance.mapScreen;
+            }
+
+            int count = radar.radarTargets.Count;
+            int from = Mathf.Clamp(radar.targetTransformIndex, 0, count - 1);
+            for (int step = 1; step < count; step++)
+            {
+                int index = (from + direction * step + count) % count;
+                if (CanWatch(radar.radarTargets[index]))
+                {
+                    radarSwitchedAt = Time.unscaledTime;
+                    radar.SwitchRadarTargetAndSync(index);
+                    return;
+                }
+            }
+        }
+
+        /// <summary>Empty player slots are on the list too.</summary>
+        private static bool CanWatch(TransformAndName target)
+        {
+            if (target == null || target.transform == null)
+            {
+                return false;
+            }
+            PlayerControllerB player = target.transform.GetComponent<PlayerControllerB>();
+            return player == null || player.isPlayerControlled || player.isPlayerDead || player.redirectToEnemy != null;
         }
 
         /// <summary>Runs every frame while nobody is typing here, because the game turns the screen off as you leave.</summary>

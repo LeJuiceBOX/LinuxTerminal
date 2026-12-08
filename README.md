@@ -30,7 +30,9 @@ Built against game version 81. For another version, change the `LethalCompany.Ga
 | Ctrl+C | Drop the line, or answer "deny" to a confirmation |
 | Ctrl+L | Clear the screen |
 | Ctrl+D | Leave the terminal (on an empty line) |
+| Left / Right | In `view monitor`, go to the previous / next player. Otherwise move the cursor |
 | PageUp / PageDown, wheel | Scroll |
+| Left Alt (hold) | Talk on a walkie talkie you carry, in any slot. Turns it on if it is off |
 | Esc | Leave the terminal. Tab no longer does this |
 
 Confirmations accept `y` and `n`.
@@ -61,12 +63,12 @@ If another mod already has a `door`, `lights`, `tp` or `itp` command, that mod's
 `BepInEx/config/linuxterminal.cfg`, created on first launch. `TextSize` is 0.75 by default; 1 is the
 game's own size. `MapResolution` (2) and `BodycamResolution` (3) sharpen `view monitor`, and `KeepRadarOn` leaves it on when you walk away. `InstantRestart` makes
 `sudo restart` skip the fired cutscene; players without the mod still see it, and the game waits for them. On a moon,
-the ship takes off first. Themes: `ubuntu`, `dracula`, `gruvbox`, `green`, `vanilla`.
+the ship takes off first. `TalkOnWalkie` is the left Alt key and its hint. Themes: `ubuntu`, `dracula`, `gruvbox`, `green`, `vanilla`.
 
-## Conflicts
+## Compatibility
 
-- **TerminalHistory**: remove it. Both mods react to Up and Down.
-- **GeneralImprovements**: set `TerminalHistoryItemCount` to 0 for the same reason.
+Most mods work with this one, with nothing to set up. Some do the same things and should be removed, and a few need a
+setting changed. They are listed under [Compatibility](thunderstore/README.md#compatibility) in the store page's readme.
 
 ## If it breaks
 

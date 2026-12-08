@@ -89,7 +89,8 @@ namespace LinuxTerminal
                     }
                     return true;
                 case KeyCode.Backspace:
-                    if (ctrl || alt)
+                    // While talking on a walkie talkie, Alt is held for that instead.
+                    if (ctrl || (alt && talkingOn == null))
                     {
                         Cut(WordLeft(line, cursor), cursor);
                     }
@@ -102,10 +103,24 @@ namespace LinuxTerminal
                     DeleteForward();
                     return true;
                 case KeyCode.LeftArrow:
-                    MoveCursor(ctrl ? WordLeft(line, cursor) : cursor - 1);
+                    if (RadarShowing && !ctrl)
+                    {
+                        SwitchRadar(-1);
+                    }
+                    else
+                    {
+                        MoveCursor(ctrl ? WordLeft(line, cursor) : cursor - 1);
+                    }
                     return true;
                 case KeyCode.RightArrow:
-                    MoveCursor(ctrl ? WordRight(line, cursor) : cursor + 1);
+                    if (RadarShowing && !ctrl)
+                    {
+                        SwitchRadar(1);
+                    }
+                    else
+                    {
+                        MoveCursor(ctrl ? WordRight(line, cursor) : cursor + 1);
+                    }
                     return true;
                 case KeyCode.Home:
                     MoveCursor(0);

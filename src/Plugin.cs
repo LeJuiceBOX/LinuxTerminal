@@ -6,7 +6,7 @@ using HarmonyLib;
 
 namespace LinuxTerminal
 {
-    [BepInPlugin(Id, "Linux Terminal", "1.9.2")]
+    [BepInPlugin(Id, "Linux Terminal", "1.11.0")]
     public class Plugin : BaseUnityPlugin
     {
         public const string Id = "linuxterminal";
@@ -30,6 +30,8 @@ namespace LinuxTerminal
         internal static ConfigEntry<bool> InstantRestart;
 
         internal static ConfigEntry<bool> TvCommand;
+
+        internal static ConfigEntry<bool> TalkOnWalkie;
 
         internal static ConfigEntry<bool> KeepRadarOn;
         internal static ConfigEntry<int> MapResolution;
@@ -73,6 +75,9 @@ namespace LinuxTerminal
 
             TvCommand = Config.Bind("TV", "TvCommand", true,
                 "Add a tv command that lists the videos of Mortar's Television mod and plays one for everyone. Does nothing without that mod.");
+
+            TalkOnWalkie = Config.Bind("Walkie", "TalkOnWalkie", true,
+                "Hold left Alt in the terminal to talk on a walkie talkie you carry. Shows a hint in the bottom left of your HUD if you have one.");
 
             KeepRadarOn = Config.Bind("Monitor", "KeepRadarOn", true,
                 "Leave view monitor showing on the terminal after you walk away. Only you see it.");

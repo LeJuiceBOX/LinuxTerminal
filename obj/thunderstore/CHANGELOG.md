@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.11.0
+
+- Left and Right switch between players in `view monitor`.
+- The walkie talkie hint is now on your HUD instead of the terminal's screen.
+- The readme says which mods work with this one, which need a setting changed, and which you can remove.
+
+## 1.10.0
+
+- Hold left Alt to talk on a walkie talkie you carry, in any slot. If you have one, a hint in the bottom left says so. Turn it off with `TalkOnWalkie` in the config.
+
 ## 1.9.2
 
 - `help` lists a command once, by its shortest name, when a mod gives it several.

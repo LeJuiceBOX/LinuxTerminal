@@ -18,6 +18,8 @@ Only you need it, except that the `tv` commands need the host to have it too. Bu
 - **`store`** is a table split by category, with discounts. Prices are green if you can afford them.
 - **A status bar** along the top shows the ship's credits and the time, instead of a box covering the text.
 - **`view monitor`** is sharper, and stays on the terminal's screen when you walk away.
+- **Left and Right** switch between players in `view monitor`.
+- **Walkie talkies** work in the terminal. Hold left Alt to talk.
 - **Typing works right away** instead of after a one-second wait.
 - **Confirmations** take `y` and `n`.
 - **A colored prompt** like `you@ship:~$`, with five themes.
@@ -40,8 +42,6 @@ Only you need it, except that the `tv` commands need the host to have it too. Bu
 | `tv 3` or `tv name` | Plays a video for everyone. Needs the Television mod |
 | `clear`, `history`, `exit` | Same as in bash |
 
-If another mod already has a `door`, `lights`, `tp` or `itp` command, that mod's version runs instead.
-
 ### Restarting
 
 `sudo restart` ends the run for everyone. Credits, quota, items and ship upgrades are lost.
@@ -63,7 +63,9 @@ The `tv` commands need [Television](https://thunderstore.io/c/lethal-company/p/M
 | --- | --- |
 | Tab | Complete, or list the options |
 | Up / Down | Command history |
+| Left / Right | In `view monitor`, go to the previous / next player |
 | PageUp / PageDown | Scroll |
+| Left Alt (hold) | Talk on a walkie talkie you carry. Turns it on if it is off |
 | Ctrl+A / Ctrl+E | Go to the start / end of the line |
 | Ctrl+Left / Ctrl+Right | Move by word |
 | Ctrl+U / Ctrl+K / Ctrl+W | Cut to the start / to the end / one word |
@@ -94,11 +96,58 @@ In your mod manager's config editor, or `BepInEx/config/linuxterminal.cfg`.
 | `ShipCommands` | on | All the ship commands above |
 | `InstantRestart` | on | `sudo restart` skips the fired cutscene |
 | `TvCommand` | on | The `tv` commands |
+| `TalkOnWalkie` | on | Left Alt talks on a walkie talkie, with a hint on your HUD |
 | `KeepRadarOn` | on | `view monitor` stays on when you walk away |
 | `MapResolution` | 2 | How much sharper the radar map is. 1 is the game's own |
 | `BodycamResolution` | 3 | How much sharper the body cam is. Costs the most FPS |
 
-## Conflicts
+## Compatibility
 
-- **TerminalHistory**: remove it. Both mods use Up and Down.
-- **GeneralImprovements**: set its `TerminalHistoryItemCount` to 0, for the same reason.
+Most mods work with Linux Terminal, with nothing to set up. The game still runs its own commands and other mods' commands, so anything they add to the terminal keeps working. New commands, shop items and moons also tab complete and show up in `help`, `store` and `moons`.
+
+These are supported specifically:
+
+| Mod | Together with Linux Terminal |
+| --- | --- |
+| LethalLevelLoader | Its moons are in the `moons` table, and its sorting and filtering still work |
+| WeatherRegistry | Custom weather shows up in `moons` by name |
+| TerminalApi | Its commands are in `help`, with their descriptions |
+| InteractiveTerminalAPI | Its menus are in `help`, and get the keyboard to themselves while open |
+| TwoRadarMaps | Left and Right switch the terminal's radar and leave the ship's alone |
+| ReservedItemSlotCore | A walkie talkie in a reserved slot works in the terminal |
+| Television | Adds the `tv` commands |
+
+If another mod has a command with the same name, `door`, `lights`, `tp` and `itp` run the other mod's. `land`, `sudo`, `systemctl`, `help`, `clear`, `history` and `exit` run this one's.
+
+### Remove these
+
+Linux Terminal already does what they do, and they get in each other's way.
+
+| Mod | What you have instead | What goes wrong with both |
+| --- | --- | --- |
+| [Terminal History](https://thunderstore.io/c/lethal-company/p/NotAtomicBomb/Terminal_History/) by NotAtomicBomb, [TerminalHistory](https://thunderstore.io/c/lethal-company/p/deemodev/TerminalHistory/) by deemodev | Up and Down | Both answer the same keys |
+| [LethalAutocomplete](https://thunderstore.io/c/lethal-company/p/red_eye/LethalAutocomplete/), [PowerUserTerminal](https://thunderstore.io/c/lethal-company/p/Valafi/PowerUserTerminal/), [BetterTerminal](https://thunderstore.io/c/lethal-company/p/Computerdores/BetterTerminal/) by Computerdores | Tab, Up and Down | Both answer the same keys |
+| [FastSwitchPlayerViewInRadar](https://thunderstore.io/c/lethal-company/p/kRYstall9/FastSwitchPlayerViewInRadar/) | Left and Right in `view monitor` | Each press switches twice |
+| [TermSpeak](https://github.com/KodiCraft/TermSpeak) | Hold left Alt | It has you talking the whole time |
+| [Terminal Clock](https://thunderstore.io/c/lethal-company/p/NotAtomicBomb/Terminal_Clock/) | The status bar | Two clocks in the same corner |
+| [TerminalFormatter](https://thunderstore.io/c/lethal-company/p/mrov/TerminalFormatter/) | The `moons` and `store` tables | Both redraw the same pages |
+| [lammOS](https://thunderstore.io/c/lethal-company/p/lammas123/lammOS/) | Much of the same | Both rework the whole terminal |
+
+### You don't need these anymore
+
+They shouldn't get in the way, but Linux Terminal covers what they do.
+
+| Mod | What you have instead |
+| --- | --- |
+| [BetterTerminal](https://thunderstore.io/c/lethal-company/p/rooni/BetterTerminal/) by rooni | Typing works right away |
+| [QuickRestart](https://thunderstore.io/c/lethal-company/p/AllToasters/QuickRestart/), [QuickTerminalRestart](https://thunderstore.io/c/lethal-company/p/Clementinise/QuickTerminalRestart/) | `sudo restart` |
+| [MoreTerminalCommands](https://thunderstore.io/c/lethal-company/p/NavarroTech/MoreTerminalCommands/) | `door`, `lights`, `tp` and `itp`. Keep it if you use `lockdoor` |
+| [ExtraTerminalCommands](https://thunderstore.io/c/lethal-company/p/Beauver/ExtraTerminalCommands/) | `door`, `lights`, `tp` and `itp`. Keep it if you use its others, like `launch` and `horn` |
+
+### Change a setting in these
+
+| Mod | Change |
+| --- | --- |
+| [GeneralImprovements](https://thunderstore.io/c/lethal-company/p/ShaosilGaming/GeneralImprovements/) | Set `TerminalHistoryItemCount` to 0 and `TerminalFastCamSwitch` to false. Both mods use the arrow keys |
+| [TerminalCommander](https://thunderstore.io/c/lethal-company/p/Tronald/TerminalCommander/) | Move its Ctrl+W, Ctrl+E and Ctrl+D hotkeys. Those are shell shortcuts here, so cutting a word with Ctrl+W would also set off the teleporter |
+| [darmuhsTerminalStuff](https://thunderstore.io/c/lethal-company/p/darmuh/darmuhsTerminalStuff/) | Turn off `TerminalShortcuts` and `TerminalClock`. It does many of the same things, so using just one of the two is better |
