@@ -6,13 +6,11 @@ using UnityEngine.UI;
 namespace LinuxTerminal
 {
     /// <summary>
-    /// The gray row along the top, with the ship's credits on the left and the time on the right. Replaces the game's
+    /// The row along the top, with the ship's credits on the left and the time on the right. Replaces the game's
     /// credits box, which covers the first lines of text.
     /// </summary>
     internal sealed partial class Shell
     {
-        private static readonly Color BarColor = new Color(0.3f, 0.3f, 0.3f);
-
         private RectTransform statusBar;
         private TMP_Text statusLeft;
         private TMP_Text statusRight;
@@ -56,6 +54,8 @@ namespace LinuxTerminal
                     statusUpdateAt = Time.unscaledTime + 0.25f;
                     statusLeft.text = "$" + terminal.groupCredits;
                     statusRight.text = TimeOrPlace();
+                    statusLeft.color = Theme.Current.UserColor(screen.textComponent.color);
+                    statusRight.color = statusLeft.color;
                 }
             }
             catch (Exception e)
@@ -96,11 +96,9 @@ namespace LinuxTerminal
             areaCorner = areaRect.offsetMax;
             viewportCorner = area.viewport == null ? Vector2.zero : area.viewport.offsetMax;
 
-            GameObject bar = new GameObject("LinuxTerminalStatusBar", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            GameObject bar = new GameObject("LinuxTerminalStatusBar", typeof(RectTransform), typeof(LayoutElement));
             bar.layer = area.gameObject.layer;
             bar.GetComponent<LayoutElement>().ignoreLayout = true;
-            bar.GetComponent<Image>().color = BarColor;
-            bar.GetComponent<Image>().raycastTarget = false;
 
             // Last in line, so it is drawn on top.
             statusBar = (RectTransform)bar.transform;
@@ -127,7 +125,6 @@ namespace LinuxTerminal
             TextMeshProUGUI text = holder.AddComponent<TextMeshProUGUI>();
             text.font = screen.textComponent.font;
             text.fontSharedMaterial = screen.textComponent.fontSharedMaterial;
-            text.color = screen.textComponent.color;
             text.alignment = alignment;
             text.enableWordWrapping = false;
             text.raycastTarget = false;

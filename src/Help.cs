@@ -12,6 +12,7 @@ namespace LinuxTerminal
     internal static class Help
     {
         private static readonly string[] Headers = { "Command", "Description" };
+        private const string NoDescription = "No description";
 
         // Words in capitals are placeholders.
         private static readonly string[][] Game =
@@ -51,6 +52,7 @@ namespace LinuxTerminal
         };
 
         private static readonly Regex Tags = new Regex("<[^<>]+>");
+        private static readonly Regex AliasNote = new Regex(@"\s*\(alias(es)?:[^)]*\)");
         private static readonly char[] HeaderExtras = { '{', '[', '(', ',', '/', '|' };
 
         internal static string Build(Terminal terminal, int columns)
@@ -135,24 +137,45 @@ namespace LinuxTerminal
                 || line.StartsWith("ot", StringComparison.OrdinalIgnoreCase));
         }
 
+        // ---------------------------------------------------------------- commands from other mods
+
+        private sealed class Entry
+        {
+            internal string Word; // What to type.
+            internal string Extra = ""; // What the help page says can follow it.
+            internal string Description;
+            internal bool Described; // The description is the mod's own.
+            internal bool Announced; // On the game's help pages.
+            internal object Target; // What it runs, if known. Aliases run the same thing.
+        }
+
         /// <summary>Commands that are in neither of the lists above, with the best description available.</summary>
         private static List<string[]> FindOthers(Terminal terminal, HashSet<string> listed)
         {
-            SortedDictionary<string, string[]> found = new SortedDictionary<string, string[]>(StringComparer.Ordinal);
+            Dictionary<string, Entry> found = new Dictionary<string, Entry>();
+            HashSet<object> listedTargets = new HashSet<object>();
 
             // Mods announce commands on the help and other pages as ">NAME" with a description under it.
             Dictionary<string, string[]> announced = new Dictionary<string, string[]>();
             ReadPage(PageOf(terminal, "help"), announced);
             ReadPage(PageOf(terminal, "other"), announced);
-            foreach (KeyValuePair<string, string[]> entry in announced)
+            foreach (KeyValuePair<string, string[]> page in announced)
             {
-                if (!listed.Contains(entry.Key))
+                if (!listed.Contains(page.Key))
                 {
-                    found[entry.Key] = entry.Value;
+                    string header = page.Value[0];
+                    found[page.Key] = new Entry
+                    {
+                        Word = page.Key,
+                        Extra = header.StartsWith(page.Key, StringComparison.Ordinal) ? AliasNote.Replace(header.Substring(page.Key.Length), "") : "",
+                        Description = page.Value[1],
+                        Described = page.Value[1] != NoDescription,
+                        Announced = true,
+                    };
                 }
             }
 
-            Dictionary<TerminalNode, string> described = TerminalApiDescriptions();
+            Dictionary<TerminalNode, Entry> api = TerminalApiCommands();
             foreach (TerminalKeyword keyword in terminal.terminalNodes.allKeywords)
             {
                 if (keyword == null || string.IsNullOrEmpty(keyword.word))
@@ -161,32 +184,116 @@ namespace LinuxTerminal
                 }
 
                 string word = keyword.word.ToLowerInvariant();
-                if (listed.Contains(word) || found.ContainsKey(word) || IsCatalogEntry(keyword.specialKeywordResult))
-                {
-                    continue;
-                }
-
-                // Nouns such as moons and items are not commands, unless a mod made one that way.
                 TerminalNode result = keyword.specialKeywordResult != null ? keyword.specialKeywordResult : DefaultResult(keyword);
-                string description = null;
-                bool fromApi = result != null && described.TryGetValue(result, out description);
-                if (!keyword.isVerb && keyword.specialKeywordResult == null && !fromApi)
+                Entry command = null;
+                bool fromApi = result != null && api.TryGetValue(result, out command);
+                object target = fromApi ? command.Target : result;
+
+                Entry entry;
+                if (listed.Contains(word))
+                {
+                    if (target != null)
+                    {
+                        listedTargets.Add(target);
+                    }
+                }
+                else if (IsCatalogEntry(keyword.specialKeywordResult))
+                {
+                    continue;
+                }
+                else if (found.TryGetValue(word, out entry))
+                {
+                    entry.Target = entry.Target ?? target;
+                }
+                else if (keyword.isVerb || keyword.specialKeywordResult != null || fromApi)
+                {
+                    // Other nouns, such as moons and items, are not commands.
+                    string description = fromApi ? command.Description : null;
+                    found[word] = new Entry
+                    {
+                        Word = word,
+                        Description = Describe(keyword, description),
+                        Described = !string.IsNullOrEmpty(description),
+                        Target = target,
+                    };
+                }
+            }
+
+            foreach (KeyValuePair<string, object> app in InteractiveApps())
+            {
+                Entry entry;
+                if (listed.Contains(app.Key))
+                {
+                    continue;
+                }
+                if (found.TryGetValue(app.Key, out entry))
+                {
+                    entry.Target = entry.Target ?? app.Value;
+                }
+                else
+                {
+                    found[app.Key] = new Entry { Word = app.Key, Description = "Opens a menu", Target = app.Value };
+                }
+            }
+
+            return MergeAliases(found.Values, listedTargets);
+        }
+
+        private static List<string[]> MergeAliases(IEnumerable<Entry> entries, HashSet<object> listedTargets)
+        {
+            Dictionary<object, List<Entry>> groups = new Dictionary<object, List<Entry>>();
+            foreach (Entry entry in entries)
+            {
+                // Another word for something in the lists above.
+                if (entry.Target != null && !entry.Announced && listedTargets.Contains(entry.Target))
                 {
                     continue;
                 }
 
-                found[word] = new[] { word, Describe(keyword, description) };
+                object key = entry.Target ?? entry;
+                if (!groups.ContainsKey(key))
+                {
+                    groups[key] = new List<Entry>();
+                }
+                groups[key].Add(entry);
             }
 
-            foreach (string word in InteractiveApps())
+            List<string[]> rows = new List<string[]>();
+            foreach (List<Entry> group in groups.Values)
             {
-                if (!listed.Contains(word) && !found.ContainsKey(word))
+                // Different descriptions mean different commands, even if a mod runs them from the same place.
+                HashSet<string> descriptions = new HashSet<string>();
+                foreach (Entry entry in group)
                 {
-                    found[word] = new[] { word, "Opens a menu" };
+                    if (entry.Described)
+                    {
+                        descriptions.Add(entry.Description);
+                    }
+                }
+
+                if (descriptions.Count <= 1)
+                {
+                    rows.Add(MakeRow(group));
+                }
+                else
+                {
+                    foreach (Entry entry in group)
+                    {
+                        rows.Add(MakeRow(new List<Entry> { entry }));
+                    }
                 }
             }
+            rows.Sort((a, b) => string.CompareOrdinal(a[0], b[0]));
+            return rows;
+        }
 
-            return new List<string[]>(found.Values);
+        /// <summary>The shortest word, and the best description any of them has.</summary>
+        private static string[] MakeRow(List<Entry> aliases)
+        {
+            aliases.Sort((a, b) => a.Word.Length != b.Word.Length ? a.Word.Length.CompareTo(b.Word.Length) : string.CompareOrdinal(a.Word, b.Word));
+            Entry described = aliases.Find(entry => entry.Described) ?? aliases.Find(entry => entry.Description != NoDescription) ?? aliases[0];
+            Entry extra = aliases.Find(entry => entry.Extra.Length > 0);
+            return new[] { aliases[0].Word + (extra == null ? "" : extra.Extra), described.Description };
         }
 
         private static string Describe(TerminalKeyword keyword, string description)
@@ -210,7 +317,7 @@ namespace LinuxTerminal
             }
             if (options.Count == 0)
             {
-                return "No description";
+                return NoDescription;
             }
             if (options.Count > 5)
             {
@@ -286,7 +393,7 @@ namespace LinuxTerminal
             string key = FixedPart(header);
             if (key.Length > 0 && !entries.ContainsKey(key))
             {
-                entries[key] = new[] { header, description.Length == 0 ? "No description" : description };
+                entries[key] = new[] { header, description.Length == 0 ? NoDescription : description };
             }
         }
 
@@ -319,39 +426,50 @@ namespace LinuxTerminal
 
         // ---------------------------------------------------------------- other mods, if installed
 
-        private static Dictionary<TerminalNode, string> TerminalApiDescriptions()
+        private static Dictionary<TerminalNode, Entry> TerminalApiCommands()
         {
-            Dictionary<TerminalNode, string> descriptions = new Dictionary<TerminalNode, string>();
+            Dictionary<TerminalNode, Entry> found = new Dictionary<TerminalNode, Entry>();
             IEnumerable commands = StaticField("TerminalApi", "TerminalApi.TerminalApi", "CommandInfos") as IEnumerable;
             if (commands == null)
             {
-                return descriptions;
+                return found;
             }
 
             foreach (object command in commands)
             {
                 TerminalNode node = Property(command, "TriggerNode") as TerminalNode;
-                if (node != null)
+                if (node == null)
                 {
-                    descriptions[node] = Property(command, "Description") as string;
+                    continue;
                 }
+
+                // Aliases are separate commands here, but run the same code. So can all commands of a mod, so the
+                // description has to match as well.
+                string description = Property(command, "Description") as string;
+                object code = Property(command, "DisplayTextSupplier");
+                bool comparable = code != null && !string.IsNullOrEmpty(description);
+                found[node] = new Entry { Description = description, Target = comparable ? Tuple.Create(code, description) : (object)node };
             }
-            return descriptions;
+            return found;
         }
 
-        private static List<string> InteractiveApps()
+        /// <summary>The words that open menus, and what kind of menu each one opens.</summary>
+        private static Dictionary<string, object> InteractiveApps()
         {
-            List<string> names = new List<string>();
+            Dictionary<string, object> found = new Dictionary<string, object>();
             IDictionary apps = StaticField("InteractiveTerminalAPI", "InteractiveTerminalAPI.UI.InteractiveTerminalManager",
                 "registeredApplications") as IDictionary;
             if (apps != null)
             {
-                foreach (object name in apps.Keys)
+                foreach (DictionaryEntry app in apps)
                 {
-                    names.Add(name.ToString());
+                    // Each is a function made for one kind of menu, which shows in its type.
+                    Delegate open = app.Value as Delegate;
+                    Type type = open == null || open.Target == null ? null : open.Target.GetType();
+                    found[app.Key.ToString()] = type != null && type.IsGenericType ? type.GetGenericArguments()[0] : null;
                 }
             }
-            return names;
+            return found;
         }
 
         /// <summary>Null if that mod is not installed.</summary>

@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace LinuxTerminal
 {
     /// <summary>
-    /// The `moons` page as a table. Which moons to show, and in what order, is read off the page that was about to be
+    /// The `moons` page as a table, easiest moons first. Which moons to show is read off the page that was about to be
     /// shown, so hidden moons stay hidden and the sort and filter commands of custom moon mods keep working.
     /// </summary>
     internal static class Moons
@@ -34,6 +35,12 @@ namespace LinuxTerminal
             new[] { Easy, "clear", "none", "cloudy" },
         };
 
+        // "A-", "S++", "SS" and so on.
+        private static readonly Regex Grade = new Regex(@"^(S+|[A-F])([+-]*)$");
+
+        // LethalLevelLoader's own `sort` command is in use.
+        private static readonly Regex Sorted = new Regex(@"SORT:\s*(?!NONE\b)\w");
+
         internal static bool IsPage(Terminal terminal, TerminalNode node)
         {
             // LethalLevelLoader draws this page from other commands too, and then sets currentNode itself.
@@ -54,6 +61,15 @@ namespace LinuxTerminal
             if (listed.Count == 0)
             {
                 return null;
+            }
+
+            if (!Sorted.IsMatch(page))
+            {
+                listed.Sort((a, b) =>
+                {
+                    int byTier = Difficulty(a.Value).CompareTo(Difficulty(b.Value));
+                    return byTier != 0 ? byTier : a.Key.CompareTo(b.Key);
+                });
             }
 
             Dictionary<int, int> prices = FindPrices(terminal);
@@ -131,6 +147,31 @@ namespace LinuxTerminal
         internal static bool IsCompany(SelectableLevel level)
         {
             return NameOf(level) == "Gordion";
+        }
+
+        /// <summary>For sorting: F to A, then S, SS and so on, each with its minus first and its plus last.</summary>
+        private static int Difficulty(SelectableLevel level)
+        {
+            string tier = (level.riskLevel ?? "").Trim().ToUpperInvariant();
+            if (tier.StartsWith("SAFE", StringComparison.Ordinal))
+            {
+                return -1;
+            }
+
+            Match match = Grade.Match(tier);
+            if (!match.Success)
+            {
+                return int.MaxValue; // Not a grade, so there is no telling. Last.
+            }
+
+            string letter = match.Groups[1].Value;
+            int grade = letter[0] == 'S' ? 5 + letter.Length : 'F' - letter[0];
+            int step = 0;
+            foreach (char sign in match.Groups[2].Value)
+            {
+                step += sign == '+' ? 1 : -1;
+            }
+            return 100 * (grade + 1) + step;
         }
 
         private static string TierColor(string tier)

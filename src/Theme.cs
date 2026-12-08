@@ -53,6 +53,13 @@ namespace LinuxTerminal
                 .Replace("{dir}", Paint(dir, directory)) + " ";
         }
 
+        /// <summary>The color of your name in the prompt.</summary>
+        internal Color UserColor(Color otherwise)
+        {
+            Color color;
+            return user != null && ColorUtility.TryParseHtmlString(user, out color) ? color : otherwise;
+        }
+
         internal static void Apply(Terminal terminal)
         {
             TMP_InputField field = terminal.screenText;

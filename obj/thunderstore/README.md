@@ -13,8 +13,9 @@ Only you need it, except that the `tv` commands need the host to have it too. Bu
 - **Up and Down** go through your command history, which is kept between sessions.
 - **Bash shortcuts** like Ctrl+C, Ctrl+U, Ctrl+W and Ctrl+L.
 - **`help`** is a table of every command, including ones from other mods.
-- **`moons`** is a table, with moons colored by tier and weather by danger.
-- **`store`** is a table with categories and discounts. Prices are green if you can afford them.
+- **`sudo restart`** instantly restarts the game. You get a new run right away, without sitting through the fired cutscene. Host only.
+- **`moons`** is a table sorted by tier, with moons colored by tier and weather by danger.
+- **`store`** is a table split by category, with discounts. Prices are green if you can afford them.
 - **A status bar** along the top shows the ship's credits and the time, instead of a box covering the text.
 - **`view monitor`** is sharper, and stays on the terminal's screen when you walk away.
 - **Typing works right away** instead of after a one-second wait.
@@ -32,7 +33,7 @@ Only you need it, except that the `tv` commands need the host to have it too. Bu
 | `tp name` | Switches the radar to that player, then teleports them |
 | `itp` | Starts the inverse teleporter |
 | `land` | Lands the ship. Asks first |
-| `sudo restart` | Starts a new run. Host only, asks first |
+| `sudo restart` | Instantly starts a new run. Host only, asks first |
 | `systemctl` | Shows the state of the door, lights and teleporters |
 | `systemctl start door` | Also `stop` and `toggle`, for `door`, `lights`, `teleporter` and `inverse` |
 | `tv list` | Lists the TV's videos. Needs the Television mod |

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.2
+
+- `help` lists a command once, by its shortest name, when a mod gives it several.
+- The bar along the top has no background, and its text is the color of your name in the prompt.
+
+## 1.9.1
+
+- `moons` is sorted by tier, easiest first.
+- `store` has lines between categories.
+
 ## 1.9.0
 
 - Added a gray bar along the top with the ship's credits and the time, or `orbit`. It replaces the game's credits box, which covered the text. Turn it off with `StatusBar` in the config.

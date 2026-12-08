@@ -6,7 +6,7 @@ using HarmonyLib;
 
 namespace LinuxTerminal
 {
-    [BepInPlugin(Id, "Linux Terminal", "1.9.0")]
+    [BepInPlugin(Id, "Linux Terminal", "1.9.2")]
     public class Plugin : BaseUnityPlugin
     {
         public const string Id = "linuxterminal";
@@ -51,7 +51,7 @@ namespace LinuxTerminal
                 new AcceptableValueRange<float>(0.4f, 1.5f)));
 
             StatusBar = Config.Bind("Look", "StatusBar", true,
-                "Gray row at the top with the ship's credits and the time, instead of the game's credits box. Restart the game after changing this.");
+                "Row at the top with the ship's credits and the time, instead of the game's credits box. Restart the game after changing this.");
 
             KeepSession = Config.Bind("Shell", "KeepSession", true,
                 "Keep the screen contents when you leave the terminal and come back.");

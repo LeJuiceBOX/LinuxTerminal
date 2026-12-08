@@ -79,6 +79,10 @@ namespace LinuxTerminal
             List<Table.Row> rows = new List<Table.Row>();
             foreach (string category in Categories)
             {
+                if (rows.Count > 0 && groups[category].Count > 0)
+                {
+                    rows.Add(Table.Row.Line);
+                }
                 rows.AddRange(groups[category]);
             }
 
