@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.1
+
+- Fixed left Alt and the walkie talkie hint not doing anything.
+- Works with DefaultKit. Other mods' walkie talkie keys, like its V, no longer turn the microphone on while you type in the terminal.
+
 ## 1.11.0
 
 - Left and Right switch between players in `view monitor`.

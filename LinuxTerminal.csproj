@@ -4,7 +4,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>LinuxTerminal</AssemblyName>
     <RootNamespace>LinuxTerminal</RootNamespace>
-    <Version>1.11.0</Version>
+    <Version>1.11.1</Version>
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
     <!-- Required: lets the mod read the game's private fields at runtime. -->

@@ -6,7 +6,7 @@ using HarmonyLib;
 
 namespace LinuxTerminal
 {
-    [BepInPlugin(Id, "Linux Terminal", "1.11.0")]
+    [BepInPlugin(Id, "Linux Terminal", "1.11.1")]
     public class Plugin : BaseUnityPlugin
     {
         public const string Id = "linuxterminal";

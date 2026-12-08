@@ -16,6 +16,10 @@ namespace LinuxTerminal
         // The walkie talkie whose talk button Alt is holding down.
         private WalkieTalkie talkingOn;
         private bool altDown;
+
+        // Set while it is this mod pressing a talk button, and not the game or another mod.
+        private bool pressing;
+
         private bool walkieFailed;
 
         private TMP_Text hint;
@@ -76,7 +80,17 @@ namespace LinuxTerminal
             {
                 best = Better(best, item);
             }
-            return Better(best, player.ItemOnlySlot);
+            best = Better(best, player.ItemOnlySlot);
+
+            // In case a mod keeps it somewhere else.
+            foreach (WalkieTalkie walkie in WalkieTalkie.allWalkieTalkies)
+            {
+                if (walkie != null && walkie.isHeld && walkie.playerHeldBy == player)
+                {
+                    best = Better(best, walkie);
+                }
+            }
+            return best;
         }
 
         private WalkieTalkie Better(WalkieTalkie best, GrabbableObject item)
@@ -89,18 +103,26 @@ namespace LinuxTerminal
             return best == null || Rank(walkie) > Rank(best) ? walkie : best;
         }
 
-        /// <summary>Best is the one already in use, then one that is on, then one that can be turned on.</summary>
+        /// <summary>
+        /// Best is the one already in use, then the one in your hand, then one that is on, then one that can be turned on.
+        /// </summary>
         private int Rank(WalkieTalkie walkie)
         {
             if (!HasPower(walkie))
             {
                 return 0;
             }
-            if (!walkie.isBeingUsed)
+            if (walkie == talkingOn && walkie.isBeingUsed)
             {
-                return 1;
+                return 4;
             }
-            return walkie == talkingOn ? 3 : 2;
+
+            // While there is one in your hand, the game does not play the noises of any other you carry.
+            if (walkie == walkie.playerHeldBy.currentlyHeldObjectServer)
+            {
+                return 3;
+            }
+            return walkie.isBeingUsed ? 2 : 1;
         }
 
         private static bool HasPower(WalkieTalkie walkie)
@@ -146,11 +168,15 @@ namespace LinuxTerminal
                 }
             }
 
-            if (walkie.isBeingUsed)
+            if (!walkie.isBeingUsed || !walkie.IsOwner)
             {
-                talkingOn = walkie;
-                walkie.UseItemOnClient(true);
+                Plugin.Log.LogWarning("Could not talk on " + walkie.name + ". On: " + walkie.isBeingUsed + ", owned: " + walkie.IsOwner);
+                return;
             }
+
+            // The same as holding the mouse button, so the game makes its usual noises.
+            talkingOn = walkie;
+            PressButton(walkie, true);
         }
 
         private void StopTalking()
@@ -159,11 +185,37 @@ namespace LinuxTerminal
             talkingOn = null;
             if (walkie != null)
             {
-                walkie.UseItemOnClient(false);
+                PressButton(walkie, false);
 
                 // The game ignores that on a dead battery. Stuck on, it would keep you from switching items.
                 walkie.isHoldingButton = false;
             }
+        }
+
+        private void PressButton(WalkieTalkie walkie, bool down)
+        {
+            pressing = true;
+            try
+            {
+                walkie.UseItemOnClient(down);
+            }
+            finally
+            {
+                pressing = false;
+            }
+        }
+
+        /// <summary>
+        /// Other mods have talk keys too, such as V in DefaultKit. In here those keys are for typing, so they must not
+        /// turn the microphone on, or off again while Alt is held.
+        /// </summary>
+        internal bool BlocksButton(GrabbableObject item, bool down)
+        {
+            if (pressing || !InUse || !Plugin.TalkOnWalkie.Value || !(item is WalkieTalkie))
+            {
+                return false;
+            }
+            return item == talkingOn || (down && Keyboard.current != null && Keyboard.current.anyKey.isPressed);
         }
 
         // ---------------------------------------------------------------- hint
@@ -179,6 +231,7 @@ namespace LinuxTerminal
                 }
                 hint = CreateHint(HUDManager.Instance);
                 PlaceHint(HUDManager.Instance);
+                Plugin.Log.LogInfo("Walkie talkie hint at " + hint.rectTransform.localPosition + " in " + hint.transform.parent.name);
             }
             else if (hint.gameObject.activeSelf != show)
             {
@@ -243,12 +296,13 @@ namespace LinuxTerminal
 
             float row = rect.sizeDelta.y * rect.localScale.y;
             float lowest = full.yMin + row * 0.5f;
+            float highest = full.yMin + full.height * 0.4f;
             float y = Mathf.Min(box.yMin, messages.yMin) - row;
             if (y < lowest)
             {
                 y = Mathf.Max(box.yMax, messages.yMax);
             }
-            rect.localPosition = new Vector3(Mathf.Max(box.xMin, full.xMin + row), Mathf.Clamp(y, lowest, full.yMax - row), 0f);
+            rect.localPosition = new Vector3(Mathf.Max(box.xMin, full.xMin + row), Mathf.Clamp(y, lowest, highest), 0f);
         }
     }
 }

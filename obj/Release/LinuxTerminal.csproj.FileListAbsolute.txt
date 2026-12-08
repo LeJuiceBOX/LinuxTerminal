@@ -40,3 +40,12 @@ C:/Users/phrawg/Documents/_Projects/LethalCompany/BetterTerminal/LinuxTerminal/o
 /home/david/Projects/LethalCompany/LinuxTerminal/obj/Release/LinuxTerminal.AssemblyInfo.cs
 /home/david/Projects/LethalCompany/LinuxTerminal/obj/Release/LinuxTerminal.csproj.CoreCompileInputs.cache
 /home/david/Projects/LethalCompany/LinuxTerminal/obj/Release/LinuxTerminal.dll
+C:\Users\phrawg\Documents\_Projects\LethalCompany\BetterTerminal\LinuxTerminal\bin\LinuxTerminal.deps.json
+C:\Users\phrawg\Documents\_Projects\LethalCompany\BetterTerminal\LinuxTerminal\bin\LinuxTerminal.dll
+C:\Users\phrawg\Documents\_Projects\LethalCompany\BetterTerminal\LinuxTerminal\obj\Release\LinuxTerminal.csproj.AssemblyReference.cache
+C:\Users\phrawg\Documents\_Projects\LethalCompany\BetterTerminal\LinuxTerminal\obj\Release\LinuxTerminal.IgnoresAccessChecksTo.cs
+C:\Users\phrawg\Documents\_Projects\LethalCompany\BetterTerminal\LinuxTerminal\obj\Release\LinuxTerminal.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\phrawg\Documents\_Projects\LethalCompany\BetterTerminal\LinuxTerminal\obj\Release\LinuxTerminal.AssemblyInfoInputs.cache
+C:\Users\phrawg\Documents\_Projects\LethalCompany\BetterTerminal\LinuxTerminal\obj\Release\LinuxTerminal.AssemblyInfo.cs
+C:\Users\phrawg\Documents\_Projects\LethalCompany\BetterTerminal\LinuxTerminal\obj\Release\LinuxTerminal.csproj.CoreCompileInputs.cache
+C:\Users\phrawg\Documents\_Projects\LethalCompany\BetterTerminal\LinuxTerminal\obj\Release\LinuxTerminal.dll

@@ -546,6 +546,7 @@ namespace LinuxTerminal
                 return;
             }
             UpdateStatusBar();
+            UpdateWalkie();
             if (!InUse)
             {
                 HideCursor();

@@ -1,21 +1,21 @@
 {
   "format": 1,
   "restore": {
-    "/home/david/Projects/LethalCompany/LinuxTerminal/LinuxTerminal.csproj": {}
+    "C:\\Users\\phrawg\\Documents\\_Projects\\LethalCompany\\BetterTerminal\\LinuxTerminal\\LinuxTerminal.csproj": {}
   },
   "projects": {
-    "/home/david/Projects/LethalCompany/LinuxTerminal/LinuxTerminal.csproj": {
-      "version": "1.11.0",
+    "C:\\Users\\phrawg\\Documents\\_Projects\\LethalCompany\\BetterTerminal\\LinuxTerminal\\LinuxTerminal.csproj": {
+      "version": "1.11.1",
       "restore": {
-        "projectUniqueName": "/home/david/Projects/LethalCompany/LinuxTerminal/LinuxTerminal.csproj",
+        "projectUniqueName": "C:\\Users\\phrawg\\Documents\\_Projects\\LethalCompany\\BetterTerminal\\LinuxTerminal\\LinuxTerminal.csproj",
         "projectName": "LinuxTerminal",
-        "projectPath": "/home/david/Projects/LethalCompany/LinuxTerminal/LinuxTerminal.csproj",
-        "packagesPath": "/home/david/.nuget/packages/",
-        "outputPath": "/home/david/Projects/LethalCompany/LinuxTerminal/obj/",
+        "projectPath": "C:\\Users\\phrawg\\Documents\\_Projects\\LethalCompany\\BetterTerminal\\LinuxTerminal\\LinuxTerminal.csproj",
+        "packagesPath": "C:\\Users\\phrawg\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\phrawg\\Documents\\_Projects\\LethalCompany\\BetterTerminal\\LinuxTerminal\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/david/Projects/LethalCompany/LinuxTerminal/NuGet.Config",
-          "/home/david/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\phrawg\\Documents\\_Projects\\LethalCompany\\BetterTerminal\\LinuxTerminal\\NuGet.Config",
+          "C:\\Users\\phrawg\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "netstandard2.1"
@@ -34,6 +34,11 @@
           "warnAsError": [
             "NU1605"
           ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
         }
       },
       "frameworks": {
@@ -78,7 +83,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/lib/dotnet/sdk/8.0.134/RuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.422\\RuntimeIdentifierGraph.json"
         }
       }
     }

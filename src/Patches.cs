@@ -22,6 +22,7 @@ namespace LinuxTerminal
             typeof(LoadNodePatch),
             typeof(WheelPatch),
             typeof(RadarPatch),
+            typeof(WalkieButtonPatch),
             typeof(FiredCutscene.FiredPatch),
             typeof(FiredCutscene.CutscenePatch),
         };
@@ -185,6 +186,15 @@ namespace LinuxTerminal
                 {
                     __result = true;
                 }
+            }
+        }
+
+        [HarmonyPatch(typeof(GrabbableObject), "UseItemOnClient")]
+        internal static class WalkieButtonPatch
+        {
+            private static bool Prefix(GrabbableObject __instance, bool __0)
+            {
+                return Shell.Current == null || !Shell.Current.BlocksButton(__instance, __0);
             }
         }
 

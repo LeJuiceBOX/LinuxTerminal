@@ -115,6 +115,7 @@ These are supported specifically:
 | InteractiveTerminalAPI | Its menus are in `help`, and get the keyboard to themselves while open |
 | TwoRadarMaps | Left and Right switch the terminal's radar and leave the ship's alone |
 | ReservedItemSlotCore | A walkie talkie in a reserved slot works in the terminal |
+| DefaultKit | Hold left Alt to talk on its walkie talkie in the terminal. Its V key just types there |
 | Television | Adds the `tv` commands |
 
 If another mod has a command with the same name, `door`, `lights`, `tp` and `itp` run the other mod's. `land`, `sudo`, `systemctl`, `help`, `clear`, `history` and `exit` run this one's.
